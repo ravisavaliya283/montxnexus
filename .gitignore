@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.env*
+!.env.example
+*.log
+.sites-runtime/
+*.tgz
+.DS_Store
+public/MontX-Code.gs.txt

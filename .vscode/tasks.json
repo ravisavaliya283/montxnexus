@@ -1,0 +1,9 @@
+{
+ "version":"2.0.0",
+ "tasks":[
+  {"label":"MontX · Install dependencies","type":"shell","command":"npm ci","problemMatcher":[]},
+  {"label":"MontX · Start frontend","type":"npm","script":"dev","isBackground":true,"problemMatcher":[]},
+  {"label":"MontX · Build static frontend","type":"npm","script":"build","group":"build","problemMatcher":["$tsc"]},
+  {"label":"MontX · Test Google integration locally","type":"npm","script":"test","group":"test","problemMatcher":[]}
+ ]
+}

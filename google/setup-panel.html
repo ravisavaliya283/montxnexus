@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head><base target="_blank"><meta charset="utf-8">
+<style>
+*{box-sizing:border-box}body{font:14px/1.52 Arial,sans-serif;color:#222;background:#f4f4f2;margin:12px}
+h1{font-size:21px;margin:8px 2px 16px;letter-spacing:-.7px}h1 span{color:#bd5800}
+section{background:white;margin:10px 0;border-radius:16px;padding:14px}
+h2{font-size:15px;margin:0 0 8px}p{margin:7px 0;color:#545454;overflow-wrap:anywhere}
+button,a,input:not([type=checkbox]),select,textarea{display:block;width:100%;font:inherit;padding:10px;border-radius:12px;border:1px solid #ddd;margin:8px 0;background:white;color:inherit}
+button,a{text-align:center;cursor:pointer;border-radius:24px;font-weight:bold;text-decoration:none}
+button{background:#242628;color:white;border:none}button:disabled{opacity:.5;cursor:wait}label{display:block;padding:4px 0}
+pre,textarea{white-space:pre-wrap;overflow-wrap:anywhere;font-family:monospace;font-size:13px}
+pre{padding:12px;background:#fff1ce;border-radius:10px}
+#feedback{position:sticky;top:0;border-radius:10px;background:#fff1ce;color:#562200;padding:9px}
+[hidden],:empty#feedback{display:none}
+</style></head>
+<body>
+<h1>Mont<span>X</span> Nexus</h1>
+<div role="status" id="feedback">Checking your Sheet…</div>
+<section>
+<h2>1 · Prepare this company</h2>
+<p id="owner">Use a new, private Sheet in the company’s own Google account. Keep each company in a separate workbook.</p>
+<form id="start" hidden><label>Company name<input id="company" maxlength="70" required></label>
+<button>Create company and Drive folder</button></form>
+<pre hidden id="keys"></pre>
+<button hidden id="hide">I saved the keys privately</button>
+<a hidden id="drive" rel="noopener">Open backup folder</a>
+</section>
+<section id="deploy" hidden>
+<h2>2 · Deploy on Google</h2>
+<p>Open the editor and select Deploy → New deployment → Web app. Only use test data. Executing as yourself with access set to Anyone makes the endpoint public. Keep the Sheet and folder private.</p>
+<a id="editor" rel="noopener">Open Apps Script</a>
+<button id="check">Check deployment</button>
+<div id="connect" hidden>
+<h2>3 · Connect MontX</h2>
+<p>Copy this address into Connect Google Sheets on the MontX sign-in page, then select Test and connect. Set your password using the one-time admin key.</p>
+<textarea id="url" aria-label="Deployment URL" readonly rows="4"></textarea>
+<button id="copy">Copy URL</button>
+</div>
+</section>
+<section id="permissions" hidden>
+<h2>Site access</h2>
+<p>Choose which sites this account can see. Refresh this panel after creating new sites.</p>
+<label>Account<select id="account"><option value="supervisor">Supervisor</option><option value="viewer">Viewer</option></select></label>
+<label><input type="checkbox" id="all"> All current and future sites</label>
+<div id="sites"></div>
+<button id="save">Save site access</button>
+<button id="refresh">Refresh list</button>
+</section>
+<script>
+const el=id=>document.getElementById(id)
+let state
+function message(text,busy=false){
+ el('feedback').textContent=text
+ for(const b of document.querySelectorAll('button'))b.disabled=busy
+}
+function run(done){
+ message('Working…',true)
+ return google.script.run.withFailureHandler(e=>message(e.message||'Try again from the Sheet.')).withSuccessHandler(done)
+}
+function access(){
+ const value=state.access[el('account').value]
+ el('all').checked=value==='*'
+ const list=el('sites')
+ list.replaceChildren()
+ for(const s of state.sites){
+   const label=document.createElement('label'),box=document.createElement('input')
+   box.type='checkbox';box.value=s.id;box.checked=value.split(',').includes(s.id)
+   label.append(box,' '+s.name);list.append(label)
+ }
+ list.hidden=el('all').checked
+}
+function refresh(feedback){
+ run(data=>{
+  state=data
+  el('start').hidden=data.ready
+  el('deploy').hidden=el('permissions').hidden=el('drive').hidden=!data.ready
+  if(data.ready){
+    el('owner').textContent=data.name+' · Sheet and folder ready'
+    el('drive').href='https://drive.google.com/drive/folders/'+encodeURIComponent(data.folder)
+    el('editor').href='https://script.google.com/home/projects/'+encodeURIComponent(data.script)+'/edit'
+    el('url').value=data.url
+    el('connect').hidden=!data.url
+    access()
+  }
+  message(feedback==='check'?(data.url?'Deployment found. Test the address in MontX.':'No deployment found yet. Deploy the web app first.'):feedback||'')
+ }).montxSetupState()
+}
+el('start').onsubmit=e=>{
+ e.preventDefault()
+ run(value=>{
+   el('keys').textContent=value
+   el('keys').hidden=el('hide').hidden=false
+   el('start').hidden=true
+   refresh('Save the activation keys before closing this panel.')
+ }).montxCreateCompany(el('company').value)
+}
+el('hide').onclick=()=>{el('keys').textContent='';el('keys').hidden=el('hide').hidden=true;message('')}
+el('check').onclick=()=>refresh('check')
+el('refresh').onclick=()=>refresh('')
+el('copy').onclick=async()=>{
+ el('url').select()
+ try{await navigator.clipboard.writeText(el('url').value);message('Address copied.')}
+ catch{message('Address selected. Use Copy on your device.')}
+}
+el('all').onchange=()=>el('sites').hidden=el('all').checked
+el('account').onchange=access
+el('save').onclick=()=>{
+ const ids=Array.from(document.querySelectorAll('#sites input:checked'),n=>n.value)
+ run(()=>refresh('Site access saved. Refresh MontX to see the selection.')).montxAssignSites(el('account').value,el('all').checked,ids)
+}
+refresh('')
+</script>
+</body>
+</html>

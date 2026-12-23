@@ -1,0 +1,69 @@
+/* Page sections live beside the title. The site controls keep their own column. */
+.section-slot:empty{display:none}
+.section-slot,.section-strip{min-width:0;max-width:100%;width:fit-content}
+.workspace-title:has(.section-glass){
+ display:grid;grid-template-columns:auto minmax(0,1fr) auto;
+ grid-template-areas:"heading sections controls" "caption caption controls";
+ column-gap:clamp(16px,2vw,32px);row-gap:3px
+}
+.workspace-title:has(.section-glass) .page-heading{display:contents}
+.workspace-title:has(.section-glass) h1{grid-area:heading}
+.workspace-title:has(.section-glass) .page-heading p{grid-area:caption;margin-top:0;min-width:0}
+.workspace-title:has(.section-glass) .page-controls{grid-area:controls}
+.section-slot{grid-area:sections}
+.section-strip{--fade-start:0px;--fade-end:0px}
+.section-strip[data-fade=both],.section-strip[data-fade=left]{--fade-start:18px}
+.section-strip[data-fade=both],.section-strip[data-fade=right]{--fade-end:18px}
+.section-strip:not([data-fade=none]){mask-image:linear-gradient(to right,transparent,#000 var(--fade-start),#000 calc(100% - var(--fade-end)),transparent)}
+.section-filter,.section-glass nav{overscroll-behavior-x:contain;scroll-padding-inline:18px}
+.section-glass nav{width:fit-content}
+.section-glass [data-tab],.section-glass nav>div>span>span{
+ min-height:38px;line-height:1.25;padding-block:7px;font-size:13.5px
+}
+.section-glass nav>div>span>span{padding-inline:15px}
+.section-strip button:focus-visible{outline:2px solid var(--cb-text);outline-offset:-3px}
+.section-glass [data-tab]:focus-visible{z-index:3;color:var(--cb-text)}
+.section-filter{overflow-x:auto;border-radius:999px;display:flex}
+.section-filter>[role=group]{flex:none;min-width:100%;width:max-content}
+.section-filter button{min-height:38px;height:auto;line-height:1.25;font-weight:600;font-size:13px;padding-inline:14px}
+.section-filter button[aria-pressed=true]{color:var(--cb-text)}
+.section-filter button span{font-variant-numeric:tabular-nums}
+.notice-tools .section-filter button{padding-inline:11px}
+.notice-tools .link{font-size:13px}
+.material-actions,.vendor-tools>.row-buttons{margin-left:auto}
+@media(min-width:1150px){
+ .register-tools .date-step{min-height:42px}
+ .register-tools .date-step button{height:42px;width:40px}
+ .register-tools .date-step input{font-size:14px}
+}
+@media(max-width:1149px){
+ .workspace-title:has(.section-glass){
+  grid-template-columns:minmax(0,1fr) auto;
+  grid-template-areas:"heading controls" "caption controls" "sections sections"
+ }
+ .section-slot{margin-top:8px}
+ .vendor-tools .field-search{flex-basis:100%}
+}
+@media(max-width:760px),(pointer:coarse){
+ .section-glass [data-tab],.section-glass nav>div>span>span,.section-filter button{min-height:44px}
+ .section-glass [data-tab],.section-glass nav>div>span>span{padding-inline:14px}
+}
+@media(max-width:639px){
+ .workspace-title:has(.section-glass){
+  grid-template-columns:minmax(0,1fr);
+  grid-template-areas:"heading" "caption" "controls" "sections";
+  row-gap:4px
+ }
+ .workspace-title:has(.section-glass) .page-controls,.section-slot{margin-top:5px}
+ .attendance-tools .section-filter{width:100%}
+ .attendance-tools .section-filter button{padding-inline:7px}
+ .vendor-tools .section-filter{order:-1}
+ .material-actions{width:100%;justify-content:flex-end}
+ .material-actions button{flex:1}
+ .notice-tools .section-filter{max-width:100%}
+}
+@media(prefers-reduced-motion:no-preference){
+ .section-glass{animation:section-in .45s cubic-bezier(.16,1,.3,1)}
+ @keyframes section-in{from{opacity:0;transform:translateX(-10px)}}
+}
+@media print{.workspace-title:has(.section-glass){display:block}}

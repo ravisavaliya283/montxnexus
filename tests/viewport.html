@@ -1,0 +1,6 @@
+<!doctype html><html lang="en"><head><meta charset="UTF-8"><title>MontX viewport checks</title>
+<style>body{background:#e5e6e7;font:16px system-ui;margin:8px}iframe{display:block;margin:8px auto;max-width:100%;border:none;box-shadow:0 1px 10px #21221920}select{font:inherit;padding:4px 10px}</style></head>
+<body><label>Viewport <select id="sizes"><option>390</option><option>320</option><option>430</option><option>768</option><option>1024</option><option>1440</option></select></label>
+<iframe title="MontX preview" src="/" width="390" height="844"></iframe>
+<script>document.querySelector('select').onchange=e=>document.querySelector('iframe').width=e.target.value</script>
+</body></html>

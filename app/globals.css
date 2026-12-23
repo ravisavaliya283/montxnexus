@@ -1,0 +1,19 @@
+@import "tailwindcss" source(none);
+@source "../components";
+@source "../app";
+@source "../demo.tsx";
+@font-face{font-family:Urbanist;src:url(/urbanist.woff2) format('woff2');font-weight:100 900;font-display:swap}
+@theme inline {
+--font-sans: 'Urbanist', system-ui, sans-serif;
+--color-background:var(--background);
+--color-foreground:var(--foreground);
+--color-primary:var(--primary);
+--color-primary-foreground:var(--primary-foreground);
+--color-muted-foreground:var(--muted-foreground);
+--color-border:var(--border);
+--color-card:var(--card);
+}
+:root{--background:#efefed;--foreground:#121212;--primary:#121212;--primary-foreground:#fff;--muted-foreground:#4f4f4c;--border:#dededb;--card:#fcfcfb;}
+.cb{--primary:var(--cb-primary);--primary-foreground:var(--cb-on-pill);}
+::view-transition-new(root),::view-transition-old(root){animation:none;mix-blend-mode:normal}
+::view-transition-new(root){z-index:2}
